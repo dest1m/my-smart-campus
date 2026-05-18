@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Smart Campus</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --text-muted: #6b7280;
+            --primary: #2563eb;
+            --border-color: #e5e7eb;
+        }
+
+        /* Level 8: Dark Mode Theme Customization */
+        body.dark-theme {
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --text-color: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* App Wrapper / Device Mockup Frame */
+        #app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Level 3: Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Level 3: Login Page */
+        #login-page {
+            display: none;
+            padding: 40px 20px;
+            flex: 1;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--card-bg);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Main Application Frame */
+        #main-app {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding-bottom: 70px;
+        }
+
+        /* Header Layout */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* View Content Area */
+        .view-content {
+            padding: 15px;
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Level 3: Bottom Navigation */
+        #bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        /* Level 8: Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            z-index: 9999;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        /* Level 8: Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-color) 50%, var(--border-color) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+            height: 16px;
+            margin-bottom: 10px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Badges & Task List Styles */
+        .badge-completed {
+            background: #10b981;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-pending {
+            background: #f59e0b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <div id="splash-screen">
+        <h1 style="font-size: 28px; letter-spacing: 1px;">MY SMART CAMPUS</h1>
+        <p style="margin-top: 10px; opacity: 0.8; font-size: 14px;">Masoem University</p>
+        <div style="margin-top: 30px;" class="skeleton-ring">Memuat Sistem...</div>
+    </div>
+
+    <div id="login-page">
+        <h2 style="font-family: 'Poppins', sans-serif; text-align: center; margin-bottom: 30px;">Login Smart Campus</h2>
+        <form id="frm-login">
+            <div class="input-group">
+                <label>Nomor Induk (NIM / NIDN)</label>
+                <input type="text" id="login-id" placeholder="Contoh: 2026001" required>
+            </div>
+            <div class="input-group">
+                <label>Peran Pengguna (Role)</label>
+                <select id="login-role">
+                    <option value="mahasiswa">Mahasiswa (Student)</option>
+                    <option value="dosen">Dosen (Lecturer)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 15px;">Masuk Aplikasi</button>
+        </form>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <span id="app-title" style="font-family: 'Poppins', sans-serif; font-weight: 700;">Dashboard</span>
+            <button id="theme-toggle" style="background:none; border:none; color:white; font-size: 20px; cursor:pointer;">🌓</button>
+        </header>
+
+        <div id="view-dashboard" class="view-content active">
+            <div class="card" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white;">
+                <h3 style="font-family: 'Poppins', sans-serif;">Selamat Datang, <span id="user-display">User</span>!</h3>
+                <p id="user-role-display" style="font-size: 13px; opacity: 0.9; text-transform: capitalize; margin-top: 4px;">Role</p>
+            </div>
+
+            <h3 style="font-family: 'Poppins', sans-serif; font-size: 16px; margin: 15px 0 10px 0;">Berita Kampus Terbaru</h3>
+            <div id="news-container">
+                <div class="card"><div class="skeleton"></div><div class="skeleton" style="width: 60%;"></div></div>
+            </div>
+        </div>
+
+        <div id="view-jadwal" class="view-content">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 18px; margin-bottom: 15px;">Jadwal Perkuliahan</h2>
+            <div id="schedule-container">
+                </div>
+        </div>
+
+        <div id="view-tugas" class="view-content">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 18px; margin-bottom: 10px;">Academic Missions</h2>
+            
+            <div class="card" style="margin-bottom: 15px; padding: 12px; background: #eff6ff; border-color: #bfdbfe;">
+                <span style="font-size: 13px; font-weight: 600; color:#1e40af;">Total Progress Penyelesaian:</span>
+                <div style="background: #e2e8f0; border-radius: 10px; height: 10px; margin-top: 8px; overflow: hidden;">
+                    <div id="progress-bar" style="background: #10b981; width: 0%; height: 100%; transition: width 0.3s;"></div>
+                </div>
+                <p id="progress-text" style="font-size: 11px; margin-top: 5px; color: #1e40af; font-weight: 500;">0% Selesai</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <h4 style="margin-bottom: 10px; font-size:14px;">Tambah Mission Baru</h4>
+                <input type="text" id="task-title" placeholder="Nama Mata Kuliah / Judul Tugas" style="width:100%; padding:8px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:8px; font-size:13px;">
+                <input type="date" id="task-deadline" style="width:100%; padding:8px; border:1px solid var(--border-color); border-radius:6px; margin-bottom:10px; font-size:13px;">
+                <button id="btn-add-task" class="btn-primary" style="padding:8px; font-size:13px;">Tambahkan Ke List</button>
+            </div>
+
+            <div id="task-list-container">
+                </div>
+        </div>
+
+        <div id="view-notifikasi" class="view-content">
+            <h2 style="font-family: 'Poppins', sans-serif; font-size: 18px; margin-bottom: 15px;">Pusat Notifikasi</h2>
+            <button id="btn-simulate-push" class="btn-primary" style="margin-bottom: 20px; background: #10b981;">Simulasikan Push Notification</button>
+            <div id="notification-log">
+                <div class="card"><p style="font-size:13px; color:var(--text-muted);">Belum ada notifikasi baru.</p></div>
+            </div>
+        </div>
+
+        <div id="view-profil" class="view-content">
+            <div class="card" style="text-align: center;">
+                <div style="width: 90px; height: 90px; background: #ddd; border-radius: 50%; margin: 0 auto 10px auto; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:24px; color:#666;">DM</div>
+                <h3 style="font-family: 'Poppins', sans-serif;">Desti Melani</h3>
+                <p style="font-size: 13px; color: var(--text-muted);">Mahasiswa Komputerisasi Akuntansi</p>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top:2px;">Masoem University</p>
+                
+                <div style="border-top:1px solid var(--border-color); margin-top:15px; padding-top:15px; text-align: left;">
+                    <h4 style="font-size:14px; margin-bottom:8px;">Identity Links:</h4>
+                    <p style="font-size:13px; margin-bottom:6px;">🔗 <a href="https://cv-destim.vercel.app" target="_blank" style="color:var(--primary); text-decoration:none; font-weight:500;">Link CV Online</a></p>
+                    <p style="font-size:13px; margin-bottom:6px;">🐙 <a href="https://github.com/dest1m" target="_blank" style="color:var(--primary); text-decoration:none; font-weight:500;">Link GitHub Developer</a></p>
+                    <p style="font-size:13px;">📦 <a href="https://github.com/dest1m/my-smart-campus" target="_blank" style="color:var(--primary); text-decoration:none; font-weight:500;">Repository Project Ini</a></p>
+                </div>
+            </div>
+        </div>
+
+        <nav id="bottom-nav">
+            <div class="nav-item active" data-target="view-dashboard" data-title="Dashboard">
+                <div class="nav-icon">🏠</div><div>Home</div>
+            </div>
+            <div class="nav-item" data-target="view-jadwal" data-title="Jadwal Pintar">
+                <div class="nav-icon">📅</div><div>Jadwal</div>
+            </div>
+            <div class="nav-item" data-target="view-tugas" data-title="Missions">
+                <div class="nav-icon">🎯</div><div>Missions</div>
+            </div>
+            <div class="nav-item" data-target="view-notifikasi" data-title="Notifikasi">
+                <div class="nav-icon">🔔</div><div>Notif</div>
+            </div>
+            <div class="nav-item" data-target="view-profil" data-title="Developer Profile">
+                <div class="nav-icon">👤</div><div>Profil</div>
+            </div>
+        </nav>
+    </div>
+
+    <div id="toast">Toast Message</div>
+</div>
+
+<script>
+// PWA Service Worker Registration (Level 9)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Smart Campus PWA Active.'))
+            .catch(err => console.log('PWA Registration Failed.', err));
+    });
+}
+
+$(document).ready(function() {
+    // VARIABEL GLOBAL & DUMMY DATA JADWAL (Level 5)
+    let currentUser = null;
+    const dummySchedules = [
+        {"hari": "Senin", "matkul": "Pemrograman Web Mobile", "jam": "08:00 - 10:30", "ruang": "Lab Komputer 3"},
+        {"hari": "Selasa", "matkul": "Sistem Informasi Akuntansi", "jam": "10:45 - 13:15", "ruang": "Ruang A.201"},
+        {"hari": "Rabu", "matkul": "Basis Data Lanjut", "jam": "13:30 - 16:00", "ruang": "Lab Komputer 1"},
+        {"hari": "Kamis", "matkul": "Komputerisasi Akuntansi Keuangan", "jam": "08:00 - 10:30", "ruang": "Lab Komputer 4"}
+    ];
+
+    // LEVEL 3: Core Splash Screen Timer Simulation
+    setTimeout(function() {
+        $("#splash-screen").fadeOut(400, function() {
+            checkLoginSession();
+        });
+    }, 2000);
+
+    // LEVEL 8: Helper Function UI Toast Notification
+    function showToast(message) {
+        $("#toast").text(message).show().css({
+            "display": "block",
+            "transform": "translateX(-50%) translateY(0px)"
+        });
+        setTimeout(function() {
+            $("#toast").css("transform", "translateX(-50%) translateY(100px)").fadeOut(300);
+        }, 2500);
+    }
+
+    // CHECK LOGIN SESSION
+    function checkLoginSession() {
+        const session = localStorage.getItem('sc_session');
+        if (session) {
+            currentUser = JSON.parse(session);
+            startApplication();
+        } else {
+            $("#login-page").css("display", "flex");
+        }
+    }
+
+    // LEVEL 3 & 10: Multi-role Login Handling Process
+    $("#frm-login").submit(function(e) {
+        e.preventDefault();
+        const userId = $("#login-id").val();
+        const userRole = $("#login-role").val();
+        
+        currentUser = { id: userId, role: userRole, name: userId == "2026001" ? "Desti Melani" : "User Academic" };
+        localStorage.setItem('sc_session', JSON.stringify(currentUser));
+        
+        $("#login-page").hide();
+        showToast("Login Berhasil sebagai " + userRole);
+        startApplication();
+    });
+
+    // START MAIN APPS
+    function startApplication() {
+        $("#main-app").css("display", "flex");
+        $("#user-display").text(currentUser.name);
+        $("#user-role-display").text("Peran: " + currentUser.role + " | ID: " + currentUser.id);
+        
+        loadDashboardNews();
+        renderSchedules();
+        renderTasks();
+    }
+
+    // LEVEL 4: SPA Modularity Navigation System via Dynamic Click
+    $(".nav-item").click(function() {
+        const targetView = $(this).attr("data-target");
+        const headerTitle = $(this).attr("data-title");
+        
+        $(".nav-item").removeClass("active");
+        $(this).addClass("active");
+        
+        $(".view-content").removeClass("active");
+        $("#" + targetView).addClass("active");
+        
+        $("#app-title").text(headerTitle);
+        $(window).scrollTop(0);
+    });
+
+    // LEVEL 8: Dark Theme Control Feature Customization Toggle
+    $("#theme-toggle").click(function() {
+        $("body").toggleClass("dark-theme");
+        const isDark = $("body").hasClass("dark-theme");
+        showToast(isDark ? "Dark Mode Aktif" : "Light Mode Aktif");
+    });
+
+    // LEVEL 7: API Integration (Asynchronous Quote API / Fallback Live News)
+    function loadDashboardNews() {
+        $.ajax({
+            url: "https://api.quotable.io/random", // Menggunakan Quote API publik sebagai live feedback asynchronous
+            type: "GET",
+            dataType: "json",
+            success: function(data) {
+                let html = `
+                    <div class="card" style="border-left: 4px solid #2563eb;">
+                        <h4 style="font-size:14px; margin-bottom:5px; color:#2563eb;">Quote Motivasi Akademik</h4>
+                        <p style="font-size:13px; font-style:italic; line-height:1.4;">"${data.content}"</p>
+                        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:5px;">— ${data.author}</span>
+                    </div>
+                    <div class="card">
+                        <h4 style="font-size:14px; margin-bottom:5px;">Informasi Pengisian KRS Utama</h4>
+                        <p style="font-size:12px; color:var(--text-muted);">Pengisian KRS Elektronik Semester Genap diperpanjang sampai akhir pekan ini.</p>
+                    </div>
+                `;
+                $("#news-container").html(html);
+            },
+            error: function() {
+                // Fallback Content if Offline/Error
+                let html = `
+                    <div class="card">
+                        <h4 style="font-size:14px; margin-bottom:5px;">Kalender Akademik Masoem University</h4>
+                        <p style="font-size:12px; color:var(--text-muted);">Persiapan Ujian Akhir Semester berbasis Mobile App Project.</p>
+                    </div>
+                `;
+                $("#news-container").html(html);
+            }
+        });
+    }
+
+    // LEVEL 5: Smart Schedule System Rendering with Highlighting Current Day
+    function renderSchedules() {
+        const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const todayIndex = new Date().getDay();
+        const namaHariIni = days[todayIndex];
+
+        let html = "";
+        dummySchedules.forEach(item => {
+            const isToday = item.hari === namaHariIni;
+            const highlightStyle = isToday ? "border: 2px solid #2563eb; background: #eff6ff;" : "";
+            const todayBadge = isToday ? "<span class='badge-pending' style='background:#2563eb; margin-left:8px;'>Hari Ini</span>" : "";
+
+            html += `
+                <div class="card" style="${highlightStyle}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong style="font-size:14px; color:var(--primary); font-family:'Poppins',sans-serif;">${item.hari}${todayBadge}</strong>
+                        <span style="font-size:12px; font-weight:600; color:var(--text-muted);">${item.ruang}</span>
+                    </div>
+                    <h4 style="font-size:14px; font-weight:600; margin-bottom:4px;">${item.matkul}</h4>
+                    <p style="font-size:12px; color:var(--text-muted);">⏰ Jam Kuliah: ${item.jam}</p>
+                </div>
+            `;
+        });
+        $("#schedule-container").html(html);
+    }
+
+    // LEVEL 6: Academic Mission System Core Functionality (LocalStorage Tracking)
+    function renderTasks() {
+        let tasks = localStorage.getItem('sc_tasks');
+        if (!tasks) {
+            tasks = [
+                {"id": 1, "title": "Membuat Manifest PWA Mobile", "deadline": "2026-05-20", "status": "completed"},
+                {"id": 2, "title": "Integrasi Data Menggunakan IndexedDB", "deadline": "2026-05-25", "status": "pending"}
+            ];
+            localStorage.setItem('sc_tasks', JSON.stringify(tasks));
+        } else {
+            tasks = JSON.parse(tasks);
+        }
+
+        let completedCount = 0;
+        let html = "";
+
+        if (tasks.length === 0) {
+            html = "<p style='text-align:center; color:var(--text-muted); font-size:13px;'>Tidak ada tugas perkuliahan.</p>";
+        } else {
+            tasks.forEach(task => {
+                const isDone = task.status === "completed";
+                if (isDone) completedCount++;
+
+                html += `
+                    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h4 style="font-size:14px; font-weight:500; text-decoration: ${isDone ? 'line-through' : 'none'}; color: ${isDone ? 'var(--text-muted)' : 'var(--text-color)'}">${task.title}</h4>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">📅 Deadline: ${task.deadline}</p>
+                        </div>
+                        <div>
+                            <button class="btn-toggle-task" data-id="${task.id}" style="border:none; background:none; cursor:pointer;">
+                                ${isDone ? '<span class="badge-completed">Selesai</span>' : '<span class="badge-pending">Mission</span>'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        $("#task-list-container").html(html);
+
+        // Calculate and Update Progress Percentage
+        const percentage = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+        $("#progress-bar").css("width", percentage + "%");
+        $("#progress-text").text(percentage + "% Selesai (" + completedCount + "/" + tasks.length + " Missions)");
+    }
+
+    // Add Task Handler
+    $("#btn-add-task").click(function() {
+        const title = $("#task-title").val();
+        const deadline = $("#task-deadline").val();
+
+        if (!title || !deadline) {
+            showToast("Harap isi seluruh input form mission!");
+            return;
+        }
+
+        let tasks = JSON.parse(localStorage.getItem('sc_tasks'));
+        tasks.push({
+            id: Date.now(),
+            title: title,
+            deadline: deadline,
+            status: "pending"
+        });
+
+        localStorage.setItem('sc_tasks', JSON.stringify(tasks));
+        $("#task-title").val("");
+        $("#task-deadline").val("");
+        showToast("Mission Akademik Ditambahkan!");
+        renderTasks();
+    });
+
+    // Toggle Task Status Complete / Pending
+    $(document).on("click", ".btn-toggle-task", function() {
+        const id = $(this).attr("data-id");
+        let tasks = JSON.parse(localStorage.getItem('sc_tasks'));
+        
+        tasks = tasks.map(t => {
+            if (t.id == id) {
+                t.status = t.status === "completed" ? "pending" : "completed";
+            }
+            return t;
+        });
+
+        localStorage.setItem('sc_tasks', JSON.stringify(tasks));
+        showToast("Status Mission Diperbarui");
+        renderTasks();
+    });
+
+    // LEVEL 10: Push Notification Feature Simulation Process
+    $("#btn-simulate-push").click(function() {
+        if (!("Notification" in window)) {
+            showToast("Browser tidak mendukung web notification.");
+            return;
+        }
+
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                const options = {
+                    body: "Halo Desti, Tugas Pemrograman Web Mobile besok deadline!",
+                    icon: "icon-192.png"
+                };
+                new Notification("Smart Campus Update", options);
+                
+                // Log notification event in internal UI
+                $("#notification-log").prepend(`
+                    <div class="card" style="border-left:4px solid #10b981;">
+                        <strong style="font-size:12px; color:#10b981;">Push System Live</strong>
+                        <p style="font-size:13px; margin-top:2px;">Reminder: Tugas Pemrograman Web Mobile besok deadline!</p>
+                    </div>
+                `);
+            } else {
+                showToast("Izin notifikasi ditolak pengguna.");
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
