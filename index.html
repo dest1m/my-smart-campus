@@ -406,14 +406,9 @@ $(document).ready(function() {
 
     // CHECK LOGIN SESSION
     function checkLoginSession() {
-        const session = localStorage.getItem('sc_session');
-        if (session) {
-            currentUser = JSON.parse(session);
-            startApplication();
-        } else {
-            $("#login-page").css("display", "flex");
-        }
-    }
+    localStorage.removeItem('sc_session');
+    $("#login-page").css("display", "flex");
+}
 
     // LEVEL 3 & 10: Multi-role Login Handling Process
     $("#frm-login").submit(function(e) {
